@@ -1,18 +1,15 @@
 import os
+
 import requests
 
 
-BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
-
-
-def send_telegram_message(text):
-    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+def send_telegram_message(bot_token, chat_id, text):
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
 
     response = requests.post(
         url,
         data={
-            "chat_id": CHAT_ID,
+            "chat_id": chat_id,
             "text": text,
         },
         timeout=30,
@@ -29,10 +26,20 @@ def send_telegram_message(text):
 
 
 def main():
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+
+    if not bot_token or not chat_id:
+        print("Local validation mode: Telegram secrets are not configured.")
+        print("Telegram delivery will run through GitHub Actions.")
+        return
+
     print("Telegram Bot starting...")
 
     send_telegram_message(
-        "Telegram Bot Template test successful."
+        bot_token,
+        chat_id,
+        "Telegram Bot Template test successful.",
     )
 
     print("Telegram delivery: PASS")
